@@ -108,6 +108,7 @@
           <!-- Legend & Quick Action -->
           <div class="flex items-center space-x-3 text-xs">
             <div class="flex items-center space-x-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400 inline-block"></span><span>早自修扶助 ($455)</span></div>
+            <div class="flex items-center space-x-1.5"><span class="w-3 h-3 rounded bg-indigo-100 border border-indigo-400 inline-block"></span><span>超時兼課 ($455)</span></div>
             <div class="flex items-center space-x-1.5"><span class="w-3 h-3 rounded bg-blue-100 border border-blue-300 inline-block"></span><span>一般課</span></div>
             <div class="flex items-center space-x-1.5"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-300 inline-block"></span><span>調課</span></div>
             <div class="flex items-center space-x-1.5"><span class="w-3 h-3 rounded bg-teal-100 border border-teal-300 inline-block"></span><span>代課 ($455)</span></div>
@@ -162,92 +163,166 @@
         </div>
       </div>
 
-      <!-- Metric Cards Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <!-- Metric Cards Grid (Clickable Category Filters) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4" id="metricCardsContainer">
         
         <!-- Total Earnings Card -->
-        <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-5 text-white shadow-md relative overflow-hidden sm:col-span-2 lg:col-span-1">
-          <div class="text-xs font-semibold uppercase tracking-wider text-blue-100">本月預估可領總額</div>
-          <div class="text-3xl font-extrabold mt-2 flex items-baseline space-x-1">
-            <span class="text-lg">NT$</span>
+        <div id="card-all" onclick="filterCategory('all', true)" class="metric-card bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-4 text-white shadow-md relative overflow-hidden sm:col-span-2 lg:col-span-1 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all duration-200 border-2 border-transparent group">
+          <div class="flex justify-between items-start">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-blue-100">本月預估總額</div>
+            <span class="p-1 bg-white/20 rounded text-[10px] group-hover:bg-white group-hover:text-blue-700 transition">全覽</span>
+          </div>
+          <div class="text-2xl font-extrabold mt-2 flex items-baseline space-x-1">
+            <span class="text-base font-normal">NT$</span>
             <span id="metricTotalAllowance">0</span>
           </div>
-          <div class="text-xs text-blue-200 mt-2 flex items-center space-x-1">
-            <i class="fa-solid fa-circle-check"></i>
-            <span>扶助金+代課+第8節合計</span>
+          <div class="text-[11px] text-blue-200 mt-2 flex items-center justify-between pt-1 border-t border-white/10">
+            <span>全部 <b id="metricTotalCount">0</b> 筆</span>
+            <span class="font-bold flex items-center">看清單 <i class="fa-solid fa-chevron-right ml-1 text-[9px] group-hover:translate-x-1 transition"></i></span>
           </div>
         </div>
 
         <!-- Morning Remedial Teaching Card -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden">
+        <div id="card-remedial" onclick="filterCategory('remedial', true)" class="metric-card bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden cursor-pointer hover:border-emerald-400 hover:shadow-lg hover:-translate-y-1 transition-all duration-200 group">
           <div class="text-xs font-bold text-emerald-600 flex items-center justify-between">
             <span>早自修學習扶助</span>
-            <span class="px-2 py-0.5 bg-emerald-50 rounded text-[11px]" id="badgeRemedialRate">$455 / 堂</span>
+            <span class="px-1.5 py-0.5 bg-emerald-50 rounded text-[10px]" id="badgeRemedialRate">$455</span>
           </div>
           <div class="text-2xl font-bold text-slate-800 mt-2 flex items-baseline space-x-1">
             <span id="metricRemedialTotal">0</span>
             <span class="text-xs font-normal text-slate-500">元</span>
           </div>
-          <div class="text-xs text-slate-500 mt-2">
-            總堂數：<b class="text-slate-800 text-sm" id="metricRemedialCount">0</b> 堂 <span class="text-[11px] text-slate-400">(週一三四)</span>
+          <div class="text-[11px] text-slate-500 mt-2 flex items-center justify-between pt-1 border-t border-slate-100">
+            <span>共 <b class="text-slate-800" id="metricRemedialCount">0</b> 堂 (一三四)</span>
+            <span class="text-emerald-600 font-bold group-hover:translate-x-1 transition flex items-center">清單 <i class="fa-solid fa-chevron-right ml-0.5 text-[9px]"></i></span>
+          </div>
+        </div>
+
+        <!-- Concurrent Teaching (兼) Card -->
+        <div id="card-concurrent" onclick="filterCategory('concurrent', true)" class="metric-card bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden cursor-pointer hover:border-indigo-400 hover:shadow-lg hover:-translate-y-1 transition-all duration-200 group">
+          <div class="text-xs font-bold text-indigo-600 flex items-center justify-between">
+            <span>超時兼課 (兼)</span>
+            <span class="px-1.5 py-0.5 bg-indigo-50 rounded text-[10px]" id="badgeConcurrentRate">$455</span>
+          </div>
+          <div class="text-2xl font-bold text-slate-800 mt-2 flex items-baseline space-x-1">
+            <span id="metricConcurrentTotal">0</span>
+            <span class="text-xs font-normal text-slate-500">元</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-2 flex items-center justify-between pt-1 border-t border-slate-100">
+            <span>共 <b class="text-slate-800" id="metricConcurrentCount">0</b> 堂 (課表兼)</span>
+            <span class="text-indigo-600 font-bold group-hover:translate-x-1 transition flex items-center">清單 <i class="fa-solid fa-chevron-right ml-0.5 text-[9px]"></i></span>
           </div>
         </div>
 
         <!-- Substitute Teaching Card -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden">
+        <div id="card-substitute" onclick="filterCategory('substitute', true)" class="metric-card bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden cursor-pointer hover:border-teal-400 hover:shadow-lg hover:-translate-y-1 transition-all duration-200 group">
           <div class="text-xs font-bold text-teal-600 flex items-center justify-between">
-            <span>代課鐘點費</span>
-            <span class="px-2 py-0.5 bg-teal-50 rounded text-[11px]" id="badgeSubRate">$455 / 堂</span>
+            <span>臨時代課</span>
+            <span class="px-1.5 py-0.5 bg-teal-50 rounded text-[10px]" id="badgeSubRate">$455</span>
           </div>
           <div class="text-2xl font-bold text-slate-800 mt-2 flex items-baseline space-x-1">
             <span id="metricSubTotal">0</span>
             <span class="text-xs font-normal text-slate-500">元</span>
           </div>
-          <div class="text-xs text-slate-500 mt-2">
-            總堂數：<b class="text-slate-800 text-sm" id="metricSubCount">0</b> 堂
+          <div class="text-[11px] text-slate-500 mt-2 flex items-center justify-between pt-1 border-t border-slate-100">
+            <span>共 <b class="text-slate-800" id="metricSubCount">0</b> 堂</span>
+            <span class="text-teal-600 font-bold group-hover:translate-x-1 transition flex items-center">清單 <i class="fa-solid fa-chevron-right ml-0.5 text-[9px]"></i></span>
           </div>
         </div>
 
         <!-- Period 8 Tutoring Card -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden">
+        <div id="card-period_8" onclick="filterCategory('period_8', true)" class="metric-card bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden cursor-pointer hover:border-purple-400 hover:shadow-lg hover:-translate-y-1 transition-all duration-200 group">
           <div class="text-xs font-bold text-purple-600 flex items-center justify-between">
-            <span>第八節輔導鐘點費</span>
-            <span class="px-2 py-0.5 bg-purple-50 rounded text-[11px]" id="badgeP8Rate">$540 / 堂</span>
+            <span>第八節輔導</span>
+            <span class="px-1.5 py-0.5 bg-purple-50 rounded text-[10px]" id="badgeP8Rate">$540</span>
           </div>
           <div class="text-2xl font-bold text-slate-800 mt-2 flex items-baseline space-x-1">
             <span id="metricP8Total">0</span>
             <span class="text-xs font-normal text-slate-500">元</span>
           </div>
-          <div class="text-xs text-slate-500 mt-2">
-            總堂數：<b class="text-slate-800 text-sm" id="metricP8Count">0</b> 堂
+          <div class="text-[11px] text-slate-500 mt-2 flex items-center justify-between pt-1 border-t border-slate-100">
+            <span>共 <b class="text-slate-800" id="metricP8Count">0</b> 堂</span>
+            <span class="text-purple-600 font-bold group-hover:translate-x-1 transition flex items-center">清單 <i class="fa-solid fa-chevron-right ml-0.5 text-[9px]"></i></span>
           </div>
         </div>
 
         <!-- Rescheduling Card -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden">
+        <div id="card-adjusted" onclick="filterCategory('adjusted', true)" class="metric-card bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden cursor-pointer hover:border-amber-400 hover:shadow-lg hover:-translate-y-1 transition-all duration-200 group">
           <div class="text-xs font-bold text-amber-600 flex items-center justify-between">
             <span>調課紀錄</span>
-            <span class="px-2 py-0.5 bg-amber-50 rounded text-[11px]">異動</span>
+            <span class="px-1.5 py-0.5 bg-amber-50 rounded text-[10px]">異動</span>
           </div>
           <div class="text-2xl font-bold text-slate-800 mt-2 flex items-baseline space-x-1">
             <span id="metricAdjCount">0</span>
             <span class="text-xs font-normal text-slate-500">次</span>
           </div>
-          <div class="text-xs text-slate-500 mt-2">
-            已確認調課變更
+          <div class="text-[11px] text-slate-500 mt-2 flex items-center justify-between pt-1 border-t border-slate-100">
+            <span>課表調動</span>
+            <span class="text-amber-600 font-bold group-hover:translate-x-1 transition flex items-center">清單 <i class="fa-solid fa-chevron-right ml-0.5 text-[9px]"></i></span>
           </div>
         </div>
 
       </div>
 
-      <!-- Itemized Breakdown Table -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 bg-slate-50/70 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3">
-          <h3 class="text-sm font-bold text-slate-800 flex items-center space-x-2">
-            <i class="fa-solid fa-list-check text-blue-600"></i>
-            <span>本月早自習學習扶助、調代課與第八節對帳明細清單</span>
-          </h3>
-          <span class="text-xs text-slate-500" id="itemCountText">共 0 筆明細</span>
+      <!-- Itemized Breakdown Table Container -->
+      <div id="breakdownSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        
+        <!-- Filter Pills Bar & Title -->
+        <div class="p-4 bg-slate-50/80 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3">
+          <div class="flex items-center space-x-2">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center space-x-2 mr-2">
+              <i class="fa-solid fa-list-check text-blue-600"></i>
+              <span>課堂明細清單</span>
+            </h3>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold" id="itemCountText">共 0 筆</span>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button onclick="filterCategory('all')" id="filter-pill-all" class="category-pill px-3 py-1.5 rounded-lg font-bold bg-blue-600 text-white shadow-sm transition">
+              全部
+            </button>
+            <button onclick="filterCategory('remedial')" id="filter-pill-remedial" class="category-pill px-3 py-1.5 rounded-lg font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition flex items-center space-x-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>學習扶助</span>
+              <span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded-full font-bold ml-1" id="pillCountRemedial">0</span>
+            </button>
+            <button onclick="filterCategory('concurrent')" id="filter-pill-concurrent" class="category-pill px-3 py-1.5 rounded-lg font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition flex items-center space-x-1">
+              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+              <span>超時兼課(兼)</span>
+              <span class="text-[10px] bg-indigo-100 text-indigo-800 px-1.5 py-0.2 rounded-full font-bold ml-1" id="pillCountConcurrent">0</span>
+            </button>
+            <button onclick="filterCategory('substitute')" id="filter-pill-substitute" class="category-pill px-3 py-1.5 rounded-lg font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition flex items-center space-x-1">
+              <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+              <span>臨時代課</span>
+              <span class="text-[10px] bg-teal-100 text-teal-800 px-1.5 py-0.2 rounded-full font-bold ml-1" id="pillCountSubstitute">0</span>
+            </button>
+            <button onclick="filterCategory('period_8')" id="filter-pill-period_8" class="category-pill px-3 py-1.5 rounded-lg font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition flex items-center space-x-1">
+              <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+              <span>第八節輔導</span>
+              <span class="text-[10px] bg-purple-100 text-purple-800 px-1.5 py-0.2 rounded-full font-bold ml-1" id="pillCountP8">0</span>
+            </button>
+            <button onclick="filterCategory('adjusted')" id="filter-pill-adjusted" class="category-pill px-3 py-1.5 rounded-lg font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition flex items-center space-x-1">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span>調課紀錄</span>
+              <span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded-full font-bold ml-1" id="pillCountAdjusted">0</span>
+            </button>
+            <button onclick="openCategoryModal(currentCategoryFilter)" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition flex items-center space-x-1" title="以獨立視窗檢視目前類別清單">
+              <i class="fa-solid fa-up-right-from-square text-[10px]"></i>
+              <span class="hidden sm:inline">彈出視窗</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Subtotal Banner -->
+        <div id="filterSummaryBanner" class="px-4 py-2 bg-blue-50/50 border-b border-blue-100 text-xs text-blue-900 flex justify-between items-center">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-circle-info text-blue-600"></i>
+            <span id="filterSummaryText">顯示全部課堂明細清單</span>
+          </div>
+          <div class="font-bold text-sm text-blue-800" id="filterSummaryAmount">
+            小計：NT$ 0 元
+          </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -323,6 +398,7 @@
               <label class="block text-xs font-medium text-slate-600 mb-1">類型</label>
               <select id="manType" onchange="autoFillManualAmount()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium">
                 <option value="morning_remedial">早自習學習扶助 ($455/堂)</option>
+                <option value="concurrent">超時兼課(兼) ($455/堂)</option>
                 <option value="substitute">臨時代課 ($455/堂)</option>
                 <option value="period_8">第八節輔導 ($540/堂)</option>
                 <option value="adjusted">調課紀錄 (不另計費)</option>
@@ -346,20 +422,23 @@
           </div>
         </div>
 
-        <!-- Manual Entries List -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4 lg:col-span-2">
-          <h3 class="text-base font-bold text-slate-800 flex items-center space-x-2 pb-2 border-b border-slate-100">
-            <i class="fa-solid fa-clock-rotate-left text-slate-500"></i>
-            <span>已補登課堂紀錄</span>
+        <!-- Manual Records List Preview -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4 lg:col-span-2">
+          <h3 class="text-base font-bold text-slate-800 pb-2 border-b border-slate-100 flex items-center justify-between">
+            <span class="flex items-center space-x-2">
+              <i class="fa-solid fa-clipboard-list text-blue-600"></i>
+              <span>手動補登項目列表</span>
+            </span>
+            <span class="text-xs text-slate-500 font-normal">可隨時刪除或重登</span>
           </h3>
 
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-              <thead>
-                <tr class="text-xs font-semibold text-slate-500 border-b border-slate-200">
-                  <th class="py-2">日期</th>
+            <table class="w-full text-left text-xs text-slate-600">
+              <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+                <tr>
+                  <th class="py-2 px-2">日期</th>
                   <th class="py-2">節次</th>
-                  <th class="py-2">班級/科目</th>
+                  <th class="py-2">科目/班級</th>
                   <th class="py-2">類型</th>
                   <th class="py-2">金額</th>
                   <th class="py-2">備註</th>
@@ -387,32 +466,41 @@
         </h3>
 
         <div class="space-y-4 text-sm">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">早自習學習扶助 (元/堂)</label>
               <div class="relative">
                 <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">$</span>
                 <input type="number" id="settingRemedialRate" class="w-full pl-7 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold">
               </div>
-              <p class="text-[11px] text-slate-500 mt-1">週一、三、四早自修 (455元)</p>
+              <p class="text-[11px] text-slate-500 mt-1">週一三四 (455元)</p>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">代課鐘點費單價 (元/堂)</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">超時兼課單價 (元/堂)</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">$</span>
+                <input type="number" id="settingConcurrentRate" class="w-full pl-7 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold">
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">課表(兼) (455元)</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">代課鐘點費 (元/堂)</label>
               <div class="relative">
                 <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">$</span>
                 <input type="number" id="settingSubRate" class="w-full pl-7 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold">
               </div>
-              <p class="text-[11px] text-slate-500 mt-1">預設為 455 元</p>
+              <p class="text-[11px] text-slate-500 mt-1">臨時代課 (455元)</p>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">第八節輔導鐘點費 (元/堂)</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">第八節輔導 (元/堂)</label>
               <div class="relative">
                 <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">$</span>
                 <input type="number" id="settingP8Rate" class="w-full pl-7 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold">
               </div>
-              <p class="text-[11px] text-slate-500 mt-1">預設為 540 元</p>
+              <p class="text-[11px] text-slate-500 mt-1">輔導課 (540元)</p>
             </div>
           </div>
 
@@ -488,6 +576,77 @@
     </div>
   </div>
 
+  <!-- Category List Popup Modal -->
+  <div id="categoryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      
+      <!-- Modal Header -->
+      <div class="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+        <div class="flex items-center space-x-2.5">
+          <div id="modalCategoryIcon" class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-base font-bold">
+            <i class="fa-solid fa-list-check"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base flex items-center space-x-2">
+              <span id="modalCategoryTitle">類別清單</span>
+              <span class="text-xs font-normal text-slate-500" id="modalMonthBadge">--</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5" id="modalCategorySubtitle">詳細課堂紀錄</p>
+          </div>
+        </div>
+        <button onclick="closeCategoryModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-400 hover:text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Modal Stat Highlight Strip -->
+      <div class="px-5 py-3 bg-gradient-to-r from-slate-100/80 to-blue-50/50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 text-xs">
+        <div class="flex items-center space-x-4">
+          <div><span class="text-slate-500">堂數統計：</span><b class="text-slate-900 text-sm" id="modalStatCount">0</b> 堂</div>
+          <div><span class="text-slate-500">標準單價：</span><b class="text-slate-900" id="modalStatRate">$0</b> / 堂</div>
+        </div>
+        <div>
+          <span class="text-slate-500">小計應領金額：</span>
+          <span class="text-base font-extrabold text-blue-700" id="modalStatTotal">NT$ 0</span>
+        </div>
+      </div>
+
+      <!-- Modal Body / Table -->
+      <div class="overflow-y-auto flex-1 p-4">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
+              <th class="py-2.5 px-3">日期</th>
+              <th class="py-2.5 px-2">節次</th>
+              <th class="py-2.5 px-2">班級</th>
+              <th class="py-2.5 px-3">科目 / 內容</th>
+              <th class="py-2.5 px-2 text-right">單價</th>
+              <th class="py-2.5 px-2 text-right">金額</th>
+              <th class="py-2.5 px-3">調課備註</th>
+            </tr>
+          </thead>
+          <tbody id="modalTableBody" class="divide-y divide-slate-100">
+            <!-- Rendered dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
+        <span class="text-[11px] text-slate-400">施智凱老師 • 課堂津貼明細</span>
+        <div class="flex items-center space-x-2">
+          <button onclick="exportCSV()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition flex items-center space-x-1">
+            <i class="fa-solid fa-file-excel mr-1"></i> 匯出 Excel
+          </button>
+          <button onclick="closeCategoryModal()" class="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition">
+            關閉視窗
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
   <footer class="text-center py-4 text-xs text-slate-400 border-t border-slate-200 mt-auto bg-white">
     施智凱老師 課表管理系統 • 資料來源：壽山國中 (ssjh) ischool 系統
   </footer>
@@ -498,7 +657,7 @@
     const todayDateString = '2026-09-21';
     let currentViewingDate = todayDateString;
     let currentWeekData = null;
-    let globalSettings = { substitute_rate: 455, period_8_rate: 540, morning_remedial_rate: 455, morning_remedial_days: '1,3,4' };
+    let globalSettings = { substitute_rate: 455, period_8_rate: 540, morning_remedial_rate: 455, concurrent_rate: 455, morning_remedial_days: '1,3,4' };
     let mobileUrl = '';
 
     const PERIOD_LABELS = {
@@ -568,11 +727,13 @@
           document.getElementById('settingSubRate').value = globalSettings.substitute_rate;
           document.getElementById('settingP8Rate').value = globalSettings.period_8_rate;
           document.getElementById('settingRemedialRate').value = globalSettings.morning_remedial_rate || 455;
+          document.getElementById('settingConcurrentRate').value = globalSettings.concurrent_rate || 455;
           document.getElementById('settingRemedialDays').value = globalSettings.morning_remedial_days || '1,3,4';
           document.getElementById('settingTeacherName').value = globalSettings.teacher_name;
           document.getElementById('badgeSubRate').innerText = `$${globalSettings.substitute_rate} / 堂`;
           document.getElementById('badgeP8Rate').innerText = `$${globalSettings.period_8_rate} / 堂`;
           document.getElementById('badgeRemedialRate').innerText = `$${globalSettings.morning_remedial_rate || 455} / 堂`;
+          document.getElementById('badgeConcurrentRate').innerText = `$${globalSettings.concurrent_rate || 455} / 堂`;
           if (globalSettings.last_sync_time) {
             document.getElementById('navLastSync').innerText = `最後同步：${globalSettings.last_sync_time}`;
           }
@@ -586,6 +747,7 @@
       const sub = document.getElementById('settingSubRate').value;
       const p8 = document.getElementById('settingP8Rate').value;
       const rem = document.getElementById('settingRemedialRate').value;
+      const conc = document.getElementById('settingConcurrentRate').value;
       const rdays = document.getElementById('settingRemedialDays').value;
       const name = document.getElementById('settingTeacherName').value;
       await fetch(`${API_BASE}/api/settings`, {
@@ -595,6 +757,7 @@
           substitute_rate: sub, 
           period_8_rate: p8, 
           morning_remedial_rate: rem, 
+          concurrent_rate: conc,
           morning_remedial_days: rdays, 
           teacher_name: name 
         })
@@ -630,6 +793,9 @@
           if (c.is_morning_remedial) {
             badge = `<span class="px-1.5 py-0.5 rounded bg-emerald-400 text-emerald-950 text-[10px] font-bold">早自修扶助</span>`;
             cardBg = 'bg-emerald-500/20 border border-emerald-300/30';
+          } else if (c.is_concurrent) {
+            badge = `<span class="px-1.5 py-0.5 rounded bg-indigo-400 text-indigo-950 text-[10px] font-bold">超時兼課</span>`;
+            cardBg = 'bg-indigo-500/20 border border-indigo-300/30';
           } else if (c.is_adjusted) {
             badge = `<span class="px-1.5 py-0.5 rounded bg-amber-400 text-amber-950 text-[10px] font-bold">調課</span>`;
             cardBg = 'bg-amber-500/20 border border-amber-300/30';
@@ -698,6 +864,9 @@
               if (cell.is_morning_remedial) {
                 bg = 'bg-emerald-50 border-emerald-300 text-emerald-950';
                 badge = `<span class="px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-900 text-[10px] font-bold block mb-1">早自習扶助 ($455)</span>`;
+              } else if (cell.is_concurrent) {
+                bg = 'bg-indigo-50 border-indigo-300 text-indigo-950';
+                badge = `<span class="px-1.5 py-0.5 rounded bg-indigo-200 text-indigo-900 text-[10px] font-bold block mb-1">超時兼課 ($455)</span>`;
               } else if (cell.is_adjusted) {
                 bg = 'bg-amber-50 border-amber-300 text-amber-950';
                 badge = `<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px] font-bold block mb-1">調課</span>`;
@@ -768,63 +937,200 @@
       loadMonthlyData(ym);
     }
 
+    let currentMonthlyData = null;
+    let currentCategoryFilter = 'all';
+
+    const CATEGORY_META = {
+      all: { name: '全部明細', icon: '<i class="fa-solid fa-list-check"></i>', color: 'blue', rateKey: null },
+      remedial: { name: '早自修學習扶助', icon: '<i class="fa-solid fa-sun"></i>', color: 'emerald', rateKey: 'morning_remedial_rate' },
+      concurrent: { name: '超時兼課 (兼)', icon: '<i class="fa-solid fa-book-open"></i>', color: 'indigo', rateKey: 'concurrent_rate' },
+      substitute: { name: '臨時代課', icon: '<i class="fa-solid fa-user-group"></i>', color: 'teal', rateKey: 'substitute_rate' },
+      period_8: { name: '第八節課後輔導', icon: '<i class="fa-solid fa-moon"></i>', color: 'purple', rateKey: 'period_8_rate' },
+      adjusted: { name: '調課紀錄 (異動)', icon: '<i class="fa-solid fa-arrows-rotate"></i>', color: 'amber', rateKey: null }
+    };
+
     async function loadMonthlyData(ym) {
       try {
         const res = await fetch(`${API_BASE}/api/monthly?ym=${ym}`);
         const json = await res.json();
-        const d = json.data;
+        currentMonthlyData = json.data;
+        const d = currentMonthlyData;
 
+        // Metric Cards & Pills Data
         document.getElementById('metricTotalAllowance').innerText = d.summary.total_allowance.toLocaleString();
+        document.getElementById('metricTotalCount').innerText = d.breakdown_list.length;
+        
         document.getElementById('metricRemedialTotal').innerText = d.summary.morning_remedial_total.toLocaleString();
         document.getElementById('metricRemedialCount').innerText = d.summary.morning_remedial_count;
+        document.getElementById('pillCountRemedial').innerText = d.summary.morning_remedial_count;
+
+        document.getElementById('metricConcurrentTotal').innerText = (d.summary.concurrent_total || 0).toLocaleString();
+        document.getElementById('metricConcurrentCount').innerText = d.summary.concurrent_count || 0;
+        document.getElementById('pillCountConcurrent').innerText = d.summary.concurrent_count || 0;
+
         document.getElementById('metricSubTotal').innerText = d.summary.substitute_total.toLocaleString();
         document.getElementById('metricSubCount').innerText = d.summary.substitute_count;
+        document.getElementById('pillCountSubstitute').innerText = d.summary.substitute_count;
+
         document.getElementById('metricP8Total').innerText = d.summary.period_8_total.toLocaleString();
         document.getElementById('metricP8Count').innerText = d.summary.period_8_count;
+        document.getElementById('pillCountP8').innerText = d.summary.period_8_count;
+
         document.getElementById('metricAdjCount').innerText = d.summary.adjusted_count;
-        document.getElementById('itemCountText').innerText = `共 ${d.breakdown_list.length} 筆明細`;
+        document.getElementById('pillCountAdjusted').innerText = d.summary.adjusted_count;
 
-        const tbody = document.getElementById('breakdownTableBody');
-        tbody.innerHTML = '';
-
-        if (d.breakdown_list.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-sm">本月尚無調代課、扶助或第八節紀錄</td></tr>`;
-          return;
-        }
-
-        d.breakdown_list.forEach((item, idx) => {
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-slate-50 transition';
-
-          let tagBadge = '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs">一般</span>';
-          if (item.tag.includes('扶助')) {
-            tagBadge = '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold text-xs">早自習扶助</span>';
-          } else if (item.tag.includes('代課')) {
-            tagBadge = '<span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-semibold text-xs">代課</span>';
-          } else if (item.tag.includes('第八節')) {
-            tagBadge = '<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold text-xs">第八節</span>';
-          } else if (item.tag.includes('調課')) {
-            tagBadge = '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold text-xs">調課</span>';
-          }
-
-          const periodText = item.period === 0 ? '早自習' : `第 ${item.period} 節`;
-
-          tr.innerHTML = `
-            <td class="py-3 px-4 font-semibold text-slate-900">${item.date} <span class="text-xs text-slate-500 font-normal">${item.day_name}</span></td>
-            <td class="py-3 px-3 font-medium text-slate-700">${periodText}</td>
-            <td class="py-3 px-3 font-medium text-slate-800">${item.class_name}</td>
-            <td class="py-3 px-4 font-bold text-slate-800">${item.subject}</td>
-            <td class="py-3 px-3">${tagBadge}</td>
-            <td class="py-3 px-3 text-right text-slate-500">$${item.unit_price}</td>
-            <td class="py-3 px-3 text-right font-extrabold text-blue-600">$${item.amount}</td>
-            <td class="py-3 px-4 text-xs text-red-600 font-medium">${item.adjust_note || '—'}</td>
-          `;
-          tbody.appendChild(tr);
-        });
+        renderBreakdownTable();
 
       } catch (e) {
         console.error("Failed loading monthly data", e);
       }
+    }
+
+    function getFilteredList(cat) {
+      if (!currentMonthlyData || !currentMonthlyData.breakdown_list) return [];
+      const list = currentMonthlyData.breakdown_list;
+      if (cat === 'all') return list;
+      if (cat === 'remedial') return list.filter(x => x.tag.includes('扶助'));
+      if (cat === 'concurrent') return list.filter(x => x.tag.includes('兼課'));
+      if (cat === 'substitute') return list.filter(x => x.tag.includes('代課'));
+      if (cat === 'period_8') return list.filter(x => x.tag.includes('第八節'));
+      if (cat === 'adjusted') return list.filter(x => x.tag.includes('調課'));
+      return list;
+    }
+
+    function filterCategory(cat, shouldScroll = false) {
+      currentCategoryFilter = cat;
+
+      // Update Filter Pills styling
+      const pills = ['all', 'remedial', 'concurrent', 'substitute', 'period_8', 'adjusted'];
+      pills.forEach(p => {
+        const btn = document.getElementById(`filter-pill-${p}`);
+        if (!btn) return;
+        if (p === cat) {
+          btn.className = 'category-pill px-3 py-1.5 rounded-lg font-bold bg-blue-600 text-white shadow-sm transition flex items-center space-x-1';
+        } else {
+          btn.className = 'category-pill px-3 py-1.5 rounded-lg font-medium bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition flex items-center space-x-1';
+        }
+      });
+
+      // Update Metric Cards active state
+      pills.forEach(p => {
+        const card = document.getElementById(`card-${p}`);
+        if (!card) return;
+        if (p === cat) {
+          card.classList.add('ring-4', 'ring-blue-400/70', 'border-blue-500');
+        } else {
+          card.classList.remove('ring-4', 'ring-blue-400/70', 'border-blue-500');
+        }
+      });
+
+      renderBreakdownTable();
+
+      if (shouldScroll) {
+        const section = document.getElementById('breakdownSection');
+        if (section) {
+          section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    function renderBreakdownTable() {
+      if (!currentMonthlyData) return;
+      const list = getFilteredList(currentCategoryFilter);
+      const catMeta = CATEGORY_META[currentCategoryFilter] || CATEGORY_META.all;
+      
+      const subtotalAmt = list.reduce((acc, x) => acc + (x.amount || 0), 0);
+      document.getElementById('itemCountText').innerText = `共 ${list.length} 筆明細`;
+      document.getElementById('filterSummaryText').innerHTML = `目前顯示：<b>${catMeta.name}</b>（共 ${list.length} 堂課）`;
+      document.getElementById('filterSummaryAmount').innerText = `小計：NT$ ${subtotalAmt.toLocaleString()} 元`;
+
+      const tbody = document.getElementById('breakdownTableBody');
+      tbody.innerHTML = '';
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-sm">本月份此類別（${catMeta.name}）尚無紀錄</td></tr>`;
+        return;
+      }
+
+      list.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+
+        let tagBadge = '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs">一般</span>';
+        if (item.tag.includes('扶助')) {
+          tagBadge = '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold text-xs">早自習扶助</span>';
+        } else if (item.tag.includes('兼課')) {
+          tagBadge = '<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold text-xs">超時兼課</span>';
+        } else if (item.tag.includes('代課')) {
+          tagBadge = '<span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-semibold text-xs">臨時代課</span>';
+        } else if (item.tag.includes('第八節')) {
+          tagBadge = '<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold text-xs">第八節輔導</span>';
+        } else if (item.tag.includes('調課')) {
+          tagBadge = '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold text-xs">調課異動</span>';
+        }
+
+        const periodText = item.period === 0 ? '早自習' : `第 ${item.period} 節`;
+
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-semibold text-slate-900">${item.date} <span class="text-xs text-slate-500 font-normal">${item.day_name}</span></td>
+          <td class="py-3 px-3 font-medium text-slate-700">${periodText}</td>
+          <td class="py-3 px-3 font-medium text-slate-800">${item.class_name}</td>
+          <td class="py-3 px-4 font-bold text-slate-800">${item.subject}</td>
+          <td class="py-3 px-3">${tagBadge}</td>
+          <td class="py-3 px-3 text-right text-slate-500">$${item.unit_price}</td>
+          <td class="py-3 px-3 text-right font-extrabold text-blue-600">$${item.amount}</td>
+          <td class="py-3 px-4 text-xs text-red-600 font-medium">${item.adjust_note || '—'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openCategoryModal(cat = 'all') {
+      if (!currentMonthlyData) return;
+      const list = getFilteredList(cat);
+      const meta = CATEGORY_META[cat] || CATEGORY_META.all;
+      const ym = document.getElementById('selectMonth').value || '2026-09';
+
+      document.getElementById('modalCategoryTitle').innerText = `${meta.name} 明細清單`;
+      document.getElementById('modalMonthBadge').innerText = `${ym} 月份`;
+      document.getElementById('modalCategorySubtitle').innerText = `共 ${list.length} 堂課堂明細`;
+      document.getElementById('modalCategoryIcon').innerHTML = meta.icon;
+
+      const totalAmt = list.reduce((acc, x) => acc + (x.amount || 0), 0);
+      document.getElementById('modalStatCount').innerText = list.length;
+      document.getElementById('modalStatTotal').innerText = `NT$ ${totalAmt.toLocaleString()} 元`;
+      
+      const rateVal = meta.rateKey && currentMonthlyData.rates ? currentMonthlyData.rates[meta.rateKey] : '—';
+      document.getElementById('modalStatRate').innerText = rateVal ? `$${rateVal}` : '—';
+
+      const tbody = document.getElementById('modalTableBody');
+      tbody.innerHTML = '';
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">本月（${meta.name}）尚無任何紀錄</td></tr>`;
+      } else {
+        list.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50';
+          const periodText = item.period === 0 ? '早自修' : `第 ${item.period} 節`;
+          tr.innerHTML = `
+            <td class="py-2.5 px-3 font-medium text-slate-900">${item.date} (${item.day_name})</td>
+            <td class="py-2.5 px-2 text-slate-600">${periodText}</td>
+            <td class="py-2.5 px-2 text-slate-800 font-medium">${item.class_name}班</td>
+            <td class="py-2.5 px-3 font-bold text-slate-800">${item.subject}</td>
+            <td class="py-2.5 px-2 text-right text-slate-500">$${item.unit_price}</td>
+            <td class="py-2.5 px-2 text-right font-bold text-blue-600">$${item.amount}</td>
+            <td class="py-2.5 px-3 text-red-600">${item.adjust_note || '—'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById('categoryModal').classList.remove('hidden');
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('categoryModal').classList.add('hidden');
     }
 
     function exportCSV() {
@@ -856,6 +1162,7 @@
       const type = document.getElementById('manType').value;
       const amtInput = document.getElementById('manAmount');
       if (type === 'morning_remedial') amtInput.value = globalSettings.morning_remedial_rate || 455;
+      else if (type === 'concurrent') amtInput.value = globalSettings.concurrent_rate || 455;
       else if (type === 'substitute') amtInput.value = globalSettings.substitute_rate;
       else if (type === 'period_8') amtInput.value = globalSettings.period_8_rate;
       else if (type === 'adjusted') amtInput.value = 0;

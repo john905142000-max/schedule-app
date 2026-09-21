@@ -92,7 +92,8 @@ class SchoolCrawler:
                 if clean_text and day in range(1, 6) and period in range(0, 9):
                     course_date = day_dates.get(day, "")
                     
-                    is_sub = '[代]' in clean_text or '代課' in clean_text
+                    is_sub = '[代]' in clean_text or '代課' in clean_text or '[公代]' in clean_text or '[自代]' in clean_text
+                    is_concurrent = '(兼)' in clean_text or '[兼]' in clean_text
                     is_adj = '[調' in clean_text
                     adj_m = re.search(r'\[調([^\]]+)\]', clean_text)
                     adj_note = adj_m.group(0) if adj_m else ""
@@ -100,6 +101,8 @@ class SchoolCrawler:
                     parts = [p.strip() for p in clean_text.split('/') if p.strip()]
                     subject = parts[0] if len(parts) > 0 else clean_text
                     class_name = parts[1] if len(parts) > 1 else ""
+                    if '(兼)' in subject:
+                        is_concurrent = True
                     
                     courses.append({
                         'week_str': week_str,
@@ -111,9 +114,10 @@ class SchoolCrawler:
                         'class_name': class_name,
                         'raw_text': clean_text,
                         'is_substitute': is_sub,
+                        'is_concurrent': is_concurrent,
                         'is_adjusted': is_adj,
                         'adjust_note': adj_note,
-                        'is_period_8': (period == 8)
+                        'is_period_8': (period == 8 or '理化(輔)' in clean_text)
                     })
 
         return {

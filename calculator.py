@@ -36,6 +36,7 @@ def get_monthly_calculation(year_month):
     sub_rate = float(get_setting('substitute_rate', '455'))
     p8_rate = float(get_setting('period_8_rate', '540'))
     remedial_rate = float(get_setting('morning_remedial_rate', '455'))
+    concurrent_rate = float(get_setting('concurrent_rate', '455'))
     
     # 1. Fetch system crawled courses for this month
     cursor.execute('''
@@ -55,6 +56,7 @@ def get_monthly_calculation(year_month):
     conn.close()
     
     remedial_items = []
+    concurrent_items = []
     substitute_items = []
     period_8_items = []
     adjusted_items = []
@@ -66,6 +68,11 @@ def get_monthly_calculation(year_month):
         day_name = DAY_NAMES.get(d_obj.isoweekday(), '') if d_obj else ''
         
         is_remedial = bool(c['is_morning_remedial']) or (c['period'] == 0 and '學習扶助' in (c['subject'] or ''))
+        raw_text_val = c['raw_text'] or ''
+        subject_val = c['subject'] or ''
+        is_concurrent = bool(c['is_concurrent']) if 'is_concurrent' in c.keys() else False
+        if not is_concurrent:
+            is_concurrent = ('(兼)' in raw_text_val or '(兼)' in subject_val or '[兼]' in raw_text_val or '[兼]' in subject_val)
         
         item = {
             'source': 'system',
@@ -81,6 +88,7 @@ def get_monthly_calculation(year_month):
             'adjust_note': c['adjust_note'],
             'is_period_8': bool(c['is_period_8']),
             'is_morning_remedial': is_remedial,
+            'is_concurrent': is_concurrent,
             'unit_price': 0,
             'amount': 0,
             'tag': '一般課'
@@ -91,6 +99,11 @@ def get_monthly_calculation(year_month):
             item['amount'] = remedial_rate
             item['tag'] = '早自習扶助'
             remedial_items.append(item)
+        elif is_concurrent:
+            item['unit_price'] = concurrent_rate
+            item['amount'] = concurrent_rate
+            item['tag'] = '超時兼課'
+            concurrent_items.append(item)
         elif c['is_substitute']:
             item['unit_price'] = sub_rate
             item['amount'] = sub_rate
@@ -129,6 +142,7 @@ def get_monthly_calculation(year_month):
             'adjust_note': m['note'],
             'is_period_8': (m_type == 'period_8'),
             'is_morning_remedial': (m_type == 'morning_remedial'),
+            'is_concurrent': (m_type == 'concurrent'),
             'unit_price': amt,
             'amount': amt,
             'tag': f"手動-{m_type}"
@@ -139,6 +153,11 @@ def get_monthly_calculation(year_month):
             item['amount'] = amt
             item['tag'] = '手動學習扶助'
             remedial_items.append(item)
+        elif m_type == 'concurrent':
+            if amt == 0: amt = concurrent_rate
+            item['amount'] = amt
+            item['tag'] = '手動超時兼課'
+            concurrent_items.append(item)
         elif m_type == 'substitute':
             if amt == 0: amt = sub_rate
             item['amount'] = amt
@@ -157,6 +176,9 @@ def get_monthly_calculation(year_month):
     remedial_count = len(remedial_items)
     remedial_total = sum(x['amount'] for x in remedial_items)
 
+    concurrent_count = len(concurrent_items)
+    concurrent_total = sum(x['amount'] for x in concurrent_items)
+
     sub_count = len(substitute_items)
     sub_total = sum(x['amount'] for x in substitute_items)
     
@@ -164,16 +186,17 @@ def get_monthly_calculation(year_month):
     p8_total = sum(x['amount'] for x in period_8_items)
     
     adj_count = len(adjusted_items)
-    total_allowance = remedial_total + sub_total + p8_total
+    total_allowance = remedial_total + concurrent_total + sub_total + p8_total
     
     # Combined itemized list for accounting breakdown
-    breakdown_list = remedial_items + substitute_items + period_8_items + adjusted_items
+    breakdown_list = remedial_items + concurrent_items + substitute_items + period_8_items + adjusted_items
     breakdown_list.sort(key=lambda x: (x['date'], x['period']))
     
     return {
         'year_month': year_month,
         'rates': {
             'morning_remedial_rate': remedial_rate,
+            'concurrent_rate': concurrent_rate,
             'substitute_rate': sub_rate,
             'period_8_rate': p8_rate
         },
@@ -181,6 +204,8 @@ def get_monthly_calculation(year_month):
             'total_allowance': int(total_allowance),
             'morning_remedial_count': remedial_count,
             'morning_remedial_total': int(remedial_total),
+            'concurrent_count': concurrent_count,
+            'concurrent_total': int(concurrent_total),
             'substitute_count': sub_count,
             'substitute_total': int(sub_total),
             'period_8_count': p8_count,
@@ -190,6 +215,7 @@ def get_monthly_calculation(year_month):
         },
         'breakdown_list': breakdown_list,
         'remedial_items': remedial_items,
+        'concurrent_items': concurrent_items,
         'substitute_items': substitute_items,
         'period_8_items': period_8_items,
         'adjusted_items': adjusted_items

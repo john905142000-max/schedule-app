@@ -6,8 +6,9 @@ import json
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'schedule.db')
 
 def get_db():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=30.0)
     conn.row_factory = sqlite3.Row
+    conn.execute('PRAGMA journal_mode=WAL;')
     return conn
 
 def init_db():
@@ -31,16 +32,19 @@ def init_db():
             adjust_note TEXT DEFAULT "",
             is_period_8 INTEGER DEFAULT 0,
             is_morning_remedial INTEGER DEFAULT 0,
+            is_concurrent INTEGER DEFAULT 0,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             UNIQUE(date, period)
         )
     ''')
     
-    # Check if is_morning_remedial column exists (for upgrade)
+    # Check if is_morning_remedial / is_concurrent column exists (for upgrade)
     cursor.execute("PRAGMA table_info(courses)")
     cols = [col['name'] for col in cursor.fetchall()]
     if 'is_morning_remedial' not in cols:
         cursor.execute('ALTER TABLE courses ADD COLUMN is_morning_remedial INTEGER DEFAULT 0')
+    if 'is_concurrent' not in cols:
+        cursor.execute('ALTER TABLE courses ADD COLUMN is_concurrent INTEGER DEFAULT 0')
     
     # Manual records table
     cursor.execute('''
@@ -70,6 +74,7 @@ def init_db():
         'substitute_rate': '455',
         'period_8_rate': '540',
         'morning_remedial_rate': '455',
+        'concurrent_rate': '455',
         'morning_remedial_days': '1,3,4',
         'morning_remedial_subject': '學習扶助',
         'last_sync_time': '',
@@ -101,11 +106,12 @@ def save_crawled_courses(semester_data):
         for c in w_data['courses']:
             if not c['date']:
                 continue
+            is_concurrent = 1 if ('(兼)' in (c.get('raw_text') or '') or '(兼)' in (c.get('subject') or '') or '[兼]' in (c.get('raw_text') or '') or c.get('is_concurrent')) else 0
             cursor.execute('''
                 INSERT INTO courses (
                     week_str, week_num, date, day, period, subject, class_name,
-                    raw_text, is_substitute, is_adjusted, adjust_note, is_period_8, is_morning_remedial, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    raw_text, is_substitute, is_adjusted, adjust_note, is_period_8, is_morning_remedial, is_concurrent, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(date, period) DO UPDATE SET
                     week_str=excluded.week_str,
                     week_num=excluded.week_num,
@@ -117,6 +123,7 @@ def save_crawled_courses(semester_data):
                     is_adjusted=excluded.is_adjusted,
                     adjust_note=excluded.adjust_note,
                     is_period_8=excluded.is_period_8,
+                    is_concurrent=excluded.is_concurrent,
                     updated_at=excluded.updated_at
             ''', (
                 c['week_str'], c['week_num'], c['date'], c['day'], c['period'],
@@ -126,6 +133,7 @@ def save_crawled_courses(semester_data):
                 c['adjust_note'],
                 1 if c['is_period_8'] else 0,
                 0,
+                is_concurrent,
                 now_str
             ))
             
