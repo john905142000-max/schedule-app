@@ -58,7 +58,10 @@ class ScheduleAppHandler(BaseHTTPRequestHandler):
 
         # 1. Static Files
         if path == '/' or path == '/index.html':
-            self.serve_file(os.path.join(STATIC_DIR, 'index.html'), 'text/html; charset=utf-8')
+            html_path = os.path.join(STATIC_DIR, 'index.html')
+            if not os.path.exists(html_path):
+                html_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'index.html')
+            self.serve_file(html_path, 'text/html; charset=utf-8')
             return
         elif path.startswith('/static/'):
             filepath = os.path.join(STATIC_DIR, path[8:])
