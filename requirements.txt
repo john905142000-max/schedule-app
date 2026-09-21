@@ -1,0 +1,2 @@
+# 標準函式庫，無第三方套件依賴 (Zero external dependencies)
+# 如需指定 Python 版本可保留此檔
