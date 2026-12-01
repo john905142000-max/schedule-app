@@ -138,10 +138,13 @@ def save_crawled_courses(semester_data):
             ))
             
         # 2. Insert Morning Study Remedial Teaching for days in remedial_days (週一、週三、週四 Period 0)
+        # Note: Monday morning remedial ended after October 2026 (no Monday remedial from 2026-11-01 onwards)
         day_dates = w_data.get('day_dates', {})
         for day in remedial_days:
             if day in day_dates and day_dates[day]:
                 d_str = day_dates[day]
+                if day == 1 and d_str >= '2026-11-01':
+                    continue
                 cursor.execute('''
                     INSERT INTO courses (
                         week_str, week_num, date, day, period, subject, class_name,
